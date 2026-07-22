@@ -1,0 +1,6 @@
+{
+  "name": "Data-Driven & Crowdsourced Waste Control",
+  "description": "Smart crowdsourced waste management and AI predictive analytics for campus hygiene optimization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

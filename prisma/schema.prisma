@@ -1,0 +1,93 @@
+// Prisma Schema for Data-Driven & Crowdsourced Campus Waste Control System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum ShiftStatus {
+  ON_SHIFT
+  OFF_SHIFT
+  ON_BREAK
+}
+
+enum BinStatus {
+  NORMAL
+  NEAR_FULL
+  OVERFLOWING
+  MAINTENANCE
+}
+
+model User {
+  id           String      @id @default(uuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         Role        @default(STUDENT)
+  shiftStatus  ShiftStatus @default(OFF_SHIFT)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  reports   Report[]
+  emptyLogs EmptyLog[]
+
+  @@map("users")
+}
+
+model Bin {
+  id            String    @id // QR Code Identifier e.g. "BIN-CANTEEN-01"
+  locationZone  String    // Zone / Building name e.g. "Canteen", "Library North", "Student Union"
+  capacityLiters Int       @default(100)
+  status        BinStatus @default(NORMAL)
+  riskScore     Float     @default(0.0) // Predictive score 0 - 100
+  lastEmptiedAt DateTime  @default(now())
+  latitude      Float?
+  longitude     Float?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  reports   Report[]
+  emptyLogs EmptyLog[]
+
+  @@map("bins")
+}
+
+model Report {
+  id        String   @id @default(uuid())
+  binId     String
+  bin       Bin      @relation(fields: [binId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ipAddress String   // Crucial for 15-min rate limit anti-spam verification
+  fillLevel String   @default("FULL") // "FULL" | "OVERFLOWING" | "DAMAGED"
+  comment   String?
+  timestamp DateTime @default(now())
+  status    String   @default("ACTIVE") // "ACTIVE" | "RESOLVED"
+
+  @@index([binId, ipAddress, timestamp])
+  @@map("reports")
+}
+
+model EmptyLog {
+  id                     String   @id @default(uuid())
+  binId                  String
+  bin                    Bin      @relation(fields: [binId], references: [id], onDelete: Cascade)
+  staffId                String
+  staff                  User     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  timestamp              DateTime @default(now())
+  fillLevelBeforeEmptying String   @default("FULL")
+  timeToEmptyMinutes     Int      @default(15) // Minutes taken from alert to resolution
+
+  @@index([binId, timestamp])
+  @@map("empty_logs")
+}
