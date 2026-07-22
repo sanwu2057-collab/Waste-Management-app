@@ -4,7 +4,7 @@ import { QrCode, ClipboardList, BarChart3, ShieldAlert, Sparkles, RefreshCw, Lay
 
 interface NavbarProps {
   currentUser: User;
-  onSelectRole: (role: Role) => void;
+  onLogout: () => void;
   activeTab: 'qr' | 'staff' | 'admin' | 'qr-gen';
   setActiveTab: (tab: 'qr' | 'staff' | 'admin' | 'qr-gen') => void;
   onResetData: () => void;
@@ -12,7 +12,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
-  onSelectRole,
+  onLogout,
   activeTab,
   setActiveTab,
   onResetData
@@ -40,90 +40,75 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center space-x-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button
-              onClick={() => setActiveTab('qr')}
-              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'qr'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Public QR Scan</span>
-            </button>
+            {currentUser.role === 'STUDENT' && (
+              <button
+                onClick={() => setActiveTab('qr')}
+                className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === 'qr'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                }`}
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Public QR Scan</span>
+              </button>
+            )}
 
-            <button
-              onClick={() => setActiveTab('staff')}
-              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'staff'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <ClipboardList className="w-4 h-4" />
-              <span>Staff Run-Sheet</span>
-            </button>
+            {currentUser.role === 'STAFF' && (
+              <button
+                onClick={() => setActiveTab('staff')}
+                className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === 'staff'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                }`}
+              >
+                <ClipboardList className="w-4 h-4" />
+                <span>Staff Run-Sheet</span>
+              </button>
+            )}
 
-            <button
-              onClick={() => setActiveTab('admin')}
-              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'admin'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <BarChart3 className="w-4 h-4" />
-              <span>Admin Overview</span>
-            </button>
+            {currentUser.role === 'ADMIN' && (
+              <>
+                <button
+                  onClick={() => setActiveTab('admin')}
+                  className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    activeTab === 'admin'
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Admin Overview</span>
+                </button>
 
-            <button
-              onClick={() => setActiveTab('qr-gen')}
-              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'qr-gen'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>QR Code Print</span>
-            </button>
+                <button
+                  onClick={() => setActiveTab('qr-gen')}
+                  className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    activeTab === 'qr-gen'
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                  <span>QR Code Print</span>
+                </button>
+              </>
+            )}
           </nav>
 
-          {/* Role Switcher & Controls */}
+          {/* User Profile & Controls */}
           <div className="flex items-center space-x-3">
-            <div className="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200 text-xs">
-              <span className="text-slate-500 px-2 font-medium hidden sm:inline">Role:</span>
-              <button
-                onClick={() => { onSelectRole('STUDENT'); setActiveTab('qr'); }}
-                className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                  currentUser.role === 'STUDENT'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Student
-              </button>
-              <button
-                onClick={() => { onSelectRole('STAFF'); setActiveTab('staff'); }}
-                className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                  currentUser.role === 'STAFF'
-                    ? 'bg-amber-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Staff
-              </button>
-              <button
-                onClick={() => { onSelectRole('ADMIN'); setActiveTab('admin'); }}
-                className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                  currentUser.role === 'ADMIN'
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Admin
-              </button>
+            <div className="hidden sm:flex items-center text-xs text-slate-600 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 font-medium">
+              Logged in as: <span className="font-bold ml-1 text-slate-900">{currentUser.role}</span>
             </div>
+            
+            <button
+              onClick={onLogout}
+              className="px-3 py-1.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            >
+              Sign Out
+            </button>
 
             <button
               onClick={onResetData}
@@ -138,34 +123,42 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Navigation Row */}
         <div className="flex md:hidden items-center justify-around py-2 border-t border-slate-200 text-xs">
-          <button
-            onClick={() => setActiveTab('qr')}
-            className={`flex flex-col items-center py-1 ${activeTab === 'qr' ? 'text-emerald-600 font-bold' : 'text-slate-500'}`}
-          >
-            <QrCode className="w-5 h-5 mb-0.5" />
-            <span>QR Scan</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('staff')}
-            className={`flex flex-col items-center py-1 ${activeTab === 'staff' ? 'text-amber-600 font-bold' : 'text-slate-500'}`}
-          >
-            <ClipboardList className="w-5 h-5 mb-0.5" />
-            <span>Staff</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('admin')}
-            className={`flex flex-col items-center py-1 ${activeTab === 'admin' ? 'text-slate-900 font-bold' : 'text-slate-500'}`}
-          >
-            <BarChart3 className="w-5 h-5 mb-0.5" />
-            <span>Admin</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('qr-gen')}
-            className={`flex flex-col items-center py-1 ${activeTab === 'qr-gen' ? 'text-emerald-600 font-bold' : 'text-slate-500'}`}
-          >
-            <Layers className="w-5 h-5 mb-0.5" />
-            <span>Print QRs</span>
-          </button>
+          {currentUser.role === 'STUDENT' && (
+            <button
+              onClick={() => setActiveTab('qr')}
+              className={`flex flex-col items-center py-1 ${activeTab === 'qr' ? 'text-emerald-600 font-bold' : 'text-slate-500'}`}
+            >
+              <QrCode className="w-5 h-5 mb-0.5" />
+              <span>QR Scan</span>
+            </button>
+          )}
+          {currentUser.role === 'STAFF' && (
+            <button
+              onClick={() => setActiveTab('staff')}
+              className={`flex flex-col items-center py-1 ${activeTab === 'staff' ? 'text-amber-600 font-bold' : 'text-slate-500'}`}
+            >
+              <ClipboardList className="w-5 h-5 mb-0.5" />
+              <span>Staff</span>
+            </button>
+          )}
+          {currentUser.role === 'ADMIN' && (
+            <>
+              <button
+                onClick={() => setActiveTab('admin')}
+                className={`flex flex-col items-center py-1 ${activeTab === 'admin' ? 'text-slate-900 font-bold' : 'text-slate-500'}`}
+              >
+                <BarChart3 className="w-5 h-5 mb-0.5" />
+                <span>Admin</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('qr-gen')}
+                className={`flex flex-col items-center py-1 ${activeTab === 'qr-gen' ? 'text-emerald-600 font-bold' : 'text-slate-500'}`}
+              >
+                <Layers className="w-5 h-5 mb-0.5" />
+                <span>Print QRs</span>
+              </button>
+            </>
+          )}
         </div>
 
       </div>
