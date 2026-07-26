@@ -22,7 +22,7 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
   const [comment, setComment] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedSuccess, setSubmittedSuccess] = useState<boolean>(false);
-  const [spamError, setSpamError] = useState<{ message: string; minutesRemaining?: number } | null>(null);
+  const [error, setError] = useState<{ message: string; minutesRemaining?: number } | null>(null);
   const [currentBinData, setCurrentBinData] = useState<Bin | null>(null);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
     if (!activeBinId) return;
 
     setIsSubmitting(true);
-    setSpamError(null);
+    setError(null);
     setSubmittedSuccess(false);
 
     try {
@@ -66,21 +66,14 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 429 || data.blocked) {
-          setSpamError({
-            message: data.message || 'Anti-spam limit: Report already submitted recently.',
-            minutesRemaining: data.minutesRemaining || 15
-          });
-        } else {
-          setSpamError({ message: data.error || 'Failed to submit report.' });
-        }
+        setError({ message: data.error || 'Failed to submit report.' });
       } else {
         setSubmittedSuccess(true);
         setComment('');
         onReportSubmitted();
       }
     } catch (err: any) {
-      setSpamError({ message: 'Network error submitting report. Please try again.' });
+      setError({ message: 'Network error submitting report. Please try again.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +100,7 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
                 setActiveBinId(b.id);
                 if (onSelectBinId) onSelectBinId(b.id);
                 setSubmittedSuccess(false);
-                setSpamError(null);
+                setError(null);
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium whitespace-nowrap transition-all ${
                 activeBinId === b.id
@@ -180,22 +173,16 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
           </div>
         )}
 
-        {/* ANTI-SPAM ERROR / REJECTION BANNER */}
-        {spamError && (
+        {/* ERROR / REJECTION BANNER */}
+        {error && (
           <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-5 text-red-900 text-sm animate-fade-in shadow-sm">
             <div className="flex items-center space-x-3 mb-2">
               <ShieldAlert className="w-6 h-6 text-red-600 flex-shrink-0" />
-              <h3 className="font-bold text-red-950 text-base">Anti-Spam Rate Limit Active</h3>
+              <h3 className="font-bold text-red-950 text-base">Error</h3>
             </div>
             <p className="text-red-800 text-xs leading-relaxed">
-              {spamError.message}
+              {error.message}
             </p>
-            {spamError.minutesRemaining && (
-              <div className="mt-3 inline-flex items-center space-x-2 bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 text-xs font-mono font-semibold text-red-900">
-                <Clock className="w-3.5 h-3.5 text-red-600 animate-spin" />
-                <span>Next submission allowed in {spamError.minutesRemaining} min</span>
-              </div>
-            )}
           </div>
         )}
 
@@ -290,7 +277,7 @@ export const PublicQrReport: React.FC<PublicQrReportProps> = ({
         {/* Footer Guarantee */}
         <div className="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-500 flex items-center justify-center space-x-1">
           <ShieldAlert className="w-3.5 h-3.5 text-emerald-600" />
-          <span>No login required • Anti-Spam IP Verified • Instant Janitorial Alert</span>
+          <span>No login required • Instant Janitorial Alert</span>
         </div>
 
       </div>

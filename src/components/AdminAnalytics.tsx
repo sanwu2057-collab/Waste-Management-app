@@ -16,7 +16,6 @@ interface AnalyticsPayload {
     normalBins: number;
     avgTimeToEmptyMinutes: number;
     reportsToday: number;
-    blockedSpamCount: number;
   };
   zoneAnalytics: {
     zone: string;
@@ -149,21 +148,18 @@ export const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ bins, onRefreshD
           <p className="text-[11px] text-slate-400 mt-1 font-medium">Logged from alert to clearing</p>
         </div>
 
-        {/* KPI 4: Reports & Anti-Spam Blocked */}
+        {/* KPI 4: Reports Today */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Reports & Anti-Spam</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Reports Today</span>
             <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-3xl font-black text-emerald-600 font-mono">{kpis.reportsToday}</span>
-            <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-              {kpis.blockedSpamCount} Spam Blocked
-            </span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 font-medium">15-minute IP window protection active</p>
+          <p className="text-[11px] text-slate-400 mt-1 font-medium">Daily crowdsourced signals</p>
         </div>
 
       </div>

@@ -8,7 +8,6 @@ import {
   INITIAL_USERS
 } from "./src/data/initialData.ts";
 import { Bin, Report, EmptyLog, User } from "./src/types.ts";
-import { checkBinReportAntiSpam } from "./src/utils/antiSpam.ts";
 import { processAllBinsRisk, calculateBinRiskBreakdown } from "./src/services/predictiveEngine.ts";
 
 // In-memory data store for server runtime (synced with initial data)
@@ -16,7 +15,6 @@ let users: User[] = [...INITIAL_USERS];
 let bins: Bin[] = [...INITIAL_BINS];
 let reports: Report[] = [...INITIAL_REPORTS];
 let emptyLogs: EmptyLog[] = [...INITIAL_EMPTY_LOGS];
-let blockedSpamCount = 3; // Initial mock metric for blocked spam attempts
 
 async function startServer() {
   const app = express();
@@ -93,18 +91,6 @@ async function startServer() {
     }
 
     const ipAddress = getClientIp(req);
-
-    // ANTI-SPAM PROTECTION ENFORCEMENT
-    const spamCheck = checkBinReportAntiSpam(bin.id, ipAddress, reports, 15);
-    if (!spamCheck.allowed) {
-      blockedSpamCount += 1;
-      return res.status(429).json({
-        error: "Rate Limit Exceeded (Anti-Spam)",
-        message: spamCheck.message,
-        minutesRemaining: spamCheck.minutesRemaining,
-        blocked: true
-      });
-    }
 
     // Create new report
     const newReport: Report = {
@@ -246,8 +232,7 @@ async function startServer() {
         nearFullBins: bins.filter((b) => b.riskScore >= 50 && b.riskScore < 75).length,
         normalBins: bins.filter((b) => b.riskScore < 50).length,
         avgTimeToEmptyMinutes: avgTimeToEmpty,
-        reportsToday: reportsTodayCount,
-        blockedSpamCount
+        reportsToday: reportsTodayCount
       },
       zoneAnalytics,
       recentEmptyLogs: emptyLogs.slice(0, 10),
@@ -295,7 +280,6 @@ async function startServer() {
     bins = [...INITIAL_BINS];
     reports = [...INITIAL_REPORTS];
     emptyLogs = [...INITIAL_EMPTY_LOGS];
-    blockedSpamCount = 3;
     refreshRiskScores();
 
     res.json({ success: true, message: "System state successfully re-seeded." });

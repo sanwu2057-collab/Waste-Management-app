@@ -130,7 +130,7 @@ export default function App() {
             <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="font-medium text-slate-700">Data-Driven & Crowdsourced Campus Waste Control System</span>
               <span className="font-mono text-[11px] text-slate-500">
-                Engine: Time-Series Risk Forecasting • Anti-Spam IP Rate-Limiting Active
+                Engine: Time-Series Risk Forecasting
               </span>
             </div>
           </footer>

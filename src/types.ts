@@ -56,12 +56,6 @@ export interface ZoneAnalytics {
   avgEmptyTimeMin: number;
 }
 
-export interface AntiSpamCheck {
-  allowed: boolean;
-  minutesRemaining?: number;
-  message: string;
-}
-
 export interface PredictiveBreakdown {
   binId: string;
   binLocation: string;
